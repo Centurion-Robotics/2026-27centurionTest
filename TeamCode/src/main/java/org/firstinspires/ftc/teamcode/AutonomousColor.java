@@ -39,6 +39,7 @@ import org.firstinspires.ftc.vision.opencv.ColorBlobLocatorProcessor;
 import org.firstinspires.ftc.vision.opencv.ColorRange;
 import org.firstinspires.ftc.vision.opencv.ColorSpace;
 import org.firstinspires.ftc.vision.opencv.ImageRegion;
+
 import org.opencv.core.Scalar;
 
 import java.util.List;
@@ -76,14 +77,19 @@ import java.util.List;
 
 @Autonomous(name = "Blob Detection", group = "Concept")
 public class AutonomousColor extends LinearOpMode {
+    private final double CAMERA_X_FOV = Math.toRadians(45.22);
+    private final double CAMERA_Y_FOV = Math.toRadians(34.69);
 
-    private final double CAMERA_Y_FOV = Math.toRadians(31.6);
-    private final double CAMERA_X_FOV = Math.toRadians(53.4);
+
+    //CHANGE TO ACTUAL RADIUS WHEN IN COMP!!!!\
+    //In CM
+    private final double POLLEN_RADIUS = 3.65;
 
     //In CM
-    private final double CAMERA_HEIGHT = 33.5;
+    private final double CAMERA_HEIGHT = 36.0;
 
-    private final double CAMERA_DOWN_OFFSET_ANGLE = 0;
+    //Negative = down offset, Positive = up offset
+    private final double CAMERA_DOWN_OFFSET_ANGLE = Math.toRadians(0);
 
     private double distanceY;
     private double distanceX;
@@ -91,31 +97,9 @@ public class AutonomousColor extends LinearOpMode {
     private double angleX;
 
     private double distance;
-//
-//    private  MecanumDriveTrain driveTrain;
 
     private final int screenHeight = 480;
     private final int screenWidth = 640;
-
-
-    private final double constant_proportionality = 0.25;
-    private final double constant_integration = 0.03;
-    private final double constant_derivative = 0.045;
-
-    private double previous_error = 0.0;
-
-    private double error = 0.0;
-    private double integralSum;
-    private double maxI = 4;
-    private double derivative = 0;
-    private double maxD = 0.15;
-    private double output;
-
-    private final int deadBand = 50;
-    private final double minMotorPower = 0.05;
-
-    private ElapsedTime runtime = new ElapsedTime();
-
 
 
     @Override
@@ -123,6 +107,8 @@ public class AutonomousColor extends LinearOpMode {
     public void runOpMode() {
 //
 //        driveTrain = new MecanumDriveTrain(hardwareMap);
+
+
 
         /* Build a "Color Locator" vision processor based on the ColorBlobLocatorProcessor class.
          * - Specify the color range you are looking for. Use a predefined color, or create your own
@@ -148,7 +134,7 @@ public class AutonomousColor extends LinearOpMode {
          *     EXTERNAL_ONLY helps to avoid bright reflection spots from breaking up solid colors.
          *
          * - Turn the displays of contours ON or OFF.
-         *     Turning these on helps debugging but takes up valuable CPU time.
+         *   Turning these on helps debugging but takes up valuable CPU time.
          *        .setDrawContours(true)                Draws an outline of each contour.
          *        .setEnclosingCircleColor(int color)   Draws a circle around each contour. 0 to disable.
          *        .setBoxFitColor(int color)            Draws a rectangle around each contour. 0 to disable. ON by default.
@@ -292,69 +278,33 @@ public class AutonomousColor extends LinearOpMode {
 //            telemetry.update();
 //            sleep(100); // Match the telemetry updateGP interval.
 
-            if (!blobs.isEmpty()){
-//                double dt = runtime.seconds();
-//                runtime.reset();
-//
+            if (!blobs.isEmpty()) {
+
                 ColorBlobLocatorProcessor.Blob targetBlob = blobs.get(0);
                 Circle circleFitTargetBlob = targetBlob.getCircle();
                 float targetBlobX = circleFitTargetBlob.getX();
                 float targetBlobY = circleFitTargetBlob.getY();
                 double targetBlobArea = circleFitTargetBlob.getRadius() * circleFitTargetBlob.getRadius() * Math.PI;
 
-                angleY = CAMERA_DOWN_OFFSET_ANGLE + Range.scale(targetBlobY, 0, screenHeight, -CAMERA_Y_FOV/2, CAMERA_Y_FOV/2);
-                distanceY = CAMERA_HEIGHT/Math.tan(angleY);
+                angleY = Math.abs(Range.scale(targetBlobY, 0, screenHeight, -CAMERA_Y_FOV / 2, CAMERA_Y_FOV / 2)) - CAMERA_DOWN_OFFSET_ANGLE;
+                distanceY = (CAMERA_HEIGHT - POLLEN_RADIUS) / Math.tan(angleY);
 
-                //Left is positive, right is negative
-                angleX = Range.scale(targetBlobX, 0, screenWidth, CAMERA_X_FOV/2, -CAMERA_X_FOV/2);
+                //Left is positive, right is negative`
+                angleX = Range.scale(targetBlobX, 0, screenWidth, CAMERA_X_FOV / 2, -CAMERA_X_FOV / 2);
                 distanceX = Math.tan(angleX) * distanceY;
 
                 distance = Math.sqrt(distanceX * distanceX + distanceY * distanceY);
-                telemetry.addData("DistanceX: ", distanceX);
-                telemetry.addData("DistanceY: ", distanceY);
-                telemetry.addData("Distance: ", distance);
+                telemetry.addData("DistanceX(cm): ", distanceX);
+                telemetry.addData("DistanceY(cm): ", distanceY);
+                telemetry.addData("Distance(cm): ", distance);
+                telemetry.addData("angleX: ", angleX);
+                telemetry.addData("angleY: ", angleY);
+                telemetry.addData("BlobX: ", targetBlobX);
+                telemetry.addData("BlobY: ", targetBlobY);
                 telemetry.update();
 
 
-
-                
-//
-//                if (!((targetBlobX >= (screenWidth/2.0 + deadBand)) && (targetBlobX <= (screenWidth/2.0 - deadBand)))){
-//
-//
-//                    error = screenWidth/2.0 - targetBlobX;
-//                    double normalizedError = error / (screenWidth / 2.0);
-//
-//                    integralSum += normalizedError * dt;
-//                    integralSum = Range.clip(integralSum, -maxI, maxI);
-//
-//                    double rawDerivative = (normalizedError - previous_error) / dt;
-//                    derivative = 0.7 * derivative + 0.3 * rawDerivative;
-//                    derivative = Range.clip(derivative, -maxD, maxD);
-//
-//                    output = constant_proportionality * normalizedError + constant_integration * integralSum + constant_derivative * derivative;
-//                    output = Range.clip(output, -0.4, 0.4);
-//
-//                    if (output > -minMotorPower && output < minMotorPower) {
-//                        output = (output < 0) ? -minMotorPower : minMotorPower;
-//                    }
-//
-//                    driveTrain.autoTurn(output);
-//
-//
-//                    previous_error = normalizedError;
-//
-//                }
-//                else{
-//                    driveTrain.autoTurn(0);
-//                }
             }
-//            else {
-////                //Spin in circle until detected ALSO CHANGE THE ROI TO A SMALLER ONE
-//                integralSum = 0.0;
-////                driveTrain.spinScan();
-//                driveTrain.autoTurn(0);
-//            }
         }
     }
 }
