@@ -41,7 +41,6 @@ public class BlueTeleOp extends OpMode {
         webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
         driveTrain = new MecanumDriveTrain(hardwareMap);
         intake = new Intake(hardwareMap, telemetry);
-        turret = new Turret(hardwareMap, telemetry);
         isHiveFacingSouth = true;
         follower.startTeleOpDrive(true);
         //follower.setStartingPose(rx, ry, heading);
@@ -64,7 +63,9 @@ public class BlueTeleOp extends OpMode {
     }
 
     @Override
-    public void start(){}
+    public void start(){
+        turret = new Turret(hardwareMap, telemetry);
+    }
 
     @Override
     public void loop(){
