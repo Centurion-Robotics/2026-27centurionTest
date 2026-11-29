@@ -17,7 +17,7 @@ public class MecanumDriveTrain {
     private DcMotor rearLeftWheel;
     private DcMotor rearRightWheel;
 
-    public static double MAX_SPEED = 0.3;
+    public static double MAX_SPEED = 1;
 
     public MecanumDriveTrain(HardwareMap hardwareMap){
         frontRightWheel = hardwareMap.get(DcMotor.class, "frontRightMotor");
@@ -35,8 +35,8 @@ public class MecanumDriveTrain {
     }
 
     public void updateRelative(Gamepad gamepad, Follower follower){
-        double forward = -gamepad.left_stick_y;
-        double lateral = gamepad.left_stick_x;
+        double forward = gamepad.left_stick_y;
+        double lateral = -gamepad.left_stick_x;
         double rotation = -gamepad.right_stick_x;
 
         double theta = Math.atan2(forward, lateral);
@@ -70,8 +70,8 @@ public class MecanumDriveTrain {
 
 
     public void update(Gamepad gamepad){
-        double forward = -gamepad.left_stick_y;
-        double lateral = gamepad.left_stick_x;
+        double forward = gamepad.left_stick_y;
+        double lateral = -gamepad.left_stick_x;
         double rotation = gamepad.right_stick_x;
 
         double frontLeftPower = forward + lateral + rotation;
