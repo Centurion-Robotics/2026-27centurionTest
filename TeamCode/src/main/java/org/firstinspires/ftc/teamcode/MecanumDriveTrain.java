@@ -28,10 +28,10 @@ public class MecanumDriveTrain {
         frontRightWheel.setDirection(DcMotor.Direction.REVERSE);
         rearRightWheel.setDirection(DcMotor.Direction.REVERSE);
 
-        frontRightWheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        frontLeftWheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rearRightWheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rearLeftWheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        frontRightWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        frontLeftWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rearRightWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rearLeftWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     public void updateRelative(Gamepad gamepad, Follower follower){
