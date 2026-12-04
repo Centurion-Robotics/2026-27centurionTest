@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 
 @Config
@@ -32,6 +33,7 @@ public class Turret {
     private DcMotorEx flywheel;
     //the servo which rotates the turret laterally
     private CRServo yawServo;
+    private DcMotorEx yawMotor;
     private AnalogInput yawServoEncoder;
     private CRServo pitchServo;
     private AnalogInput pitchServoEncoder;
@@ -42,18 +44,30 @@ public class Turret {
 
     //needs to be tuned
 
-    public static double Kp = 0;
-    public static double Ki = 0;
-    public static double Kd = 0;
+    public static double FKp = 0;
+    public static double FKi = 0;
+    public static double FKd = 0;
+
+    public static double FKw = 0;
+
+    public static double YKp = 0;
+    public static double YKi = 0;
+    public static double YKd = 0;
+    public static double YKw = 0;
+
 
     public static double F = 0;
 
-    private PIDController PID;
+    private PIDController PIDYaw;
+    private PIDController PIDFlyWheel;
     private double flywheelVelocity;
 
     private VoltageSensor batteryVoltageSensor;
     public Turret(HardwareMap hardwareMap, Telemetry t){
         yawServo = hardwareMap.get(CRServo.class, "yawServo");
+
+        yawMotor = hardwareMap.get(DcMotorEx.class, "yawMotor");
+        yawMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         pitchServo = hardwareMap.get(CRServo.class, "pitchServo");
         yawServoEncoder = hardwareMap.get(AnalogInput.class, "yawServoEncoder");
         pitchServoEncoder = hardwareMap.get(AnalogInput.class, "pitchServoEncoder");
@@ -64,7 +78,9 @@ public class Turret {
         telemetry = t;
         launchTimer = new ElapsedTime();
         batteryVoltageSensor = hardwareMap.voltageSensor.iterator().next();
-        PID = new PIDController(Kp, Ki, Kd);
+        PIDYaw = new PIDController(YKp, YKi, YKd, YKw);
+        PIDFlyWheel = new PIDController(FKp, FKi, FKd, FKw);
+
     }
     //Assume apriltagPose as a parameter gives the absolute field pose
     private void updateYaw(Pose cellPose, Pose robotPose){
@@ -72,24 +88,17 @@ public class Turret {
         double yDist = cellPose.getY() - robotPose.getY();
         double fieldAngle = Math.atan2(yDist, xDist);
         double targetYaw = (fieldAngle - robotPose.getHeading())*(113.0/15.0);
-        double currentYaw = ((yawServoEncoder.getVoltage()/yawServoEncoder.getMaxVoltage())*2*Math.PI);
-        double delta = currentYaw-lastYaw;
-        if (delta < -Math.PI){
-            turns += 1;
-        }else if (delta > Math.PI){
-            turns -= 1;
-        }
-        actualYaw = currentYaw + turns*2*Math.PI;
+        double currentYaw =  yawMotor.getCurrentPosition()/1440.0 *2*Math.PI;
 
-        if (!(actualYaw < targetYaw + 0.1 && actualYaw > targetYaw - 0.1)){
-            if (actualYaw < targetYaw){
-                yawServo.setPower(1);
-            }else {
-                yawServo.setPower(-1);
-            }
-        } else {
-            yawServo.setPower(0);
+        if (!(actualYaw < targetYaw + 0.1 && actualYaw > targetYaw - 0.1)) {
+
+            PIDYaw.update(targetYaw - actualYaw);
+            double power = PIDYaw.getOutput();
+            yawMotor.setPower(power);
+
+
         }
+        //Implement Integral Windup Prevention
 
         lastYaw = currentYaw;
     }
@@ -100,14 +109,14 @@ public class Turret {
     }
 
     private void flywheelUpdate(){
-        PID.setConstants(Kp, Ki, Kd);
-        PID.update(flywheelVelocity - flywheel.getVelocity());
-        double power = PID.getOutput() + F*(12/batteryVoltageSensor.getVoltage()) * flywheelVelocity;
+        PIDFlyWheel.setConstants(FKp, FKi, FKd);
+        PIDFlyWheel.update(flywheelVelocity - flywheel.getVelocity());
+        double power = PIDFlyWheel.getOutput() + F*(12/batteryVoltageSensor.getVoltage()) * flywheelVelocity;
         flywheel.setPower(power);
     }
     private void setTargetVelocity(double targetVelocity){
         if (flywheelVelocity != targetVelocity){
-            PID.reset();
+            PIDFlyWheel.reset();
         }
         flywheelVelocity = targetVelocity;
     }

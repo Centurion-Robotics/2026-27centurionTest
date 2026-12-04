@@ -7,20 +7,24 @@ public class PIDController {
     private double Kp;
     private double Ki;
     private double Kd;
+    private double Kw;
 
     private ElapsedTime time;
 
-    private double integral;
+    private double integral = 0;
+    private double saturatedOutput;
+    private double unsaturatedOutput;
     private long lastTime;
 
     private double lastError;
 
-    private double output;
 
-    public PIDController(double Kp, double Ki, double Kd){
+
+    public PIDController(double Kp, double Ki, double Kd, double Kw){
         this.Kp = Kp;
         this.Ki = Ki;
         this.Kd = Kd;
+        this.Kw = Kw;
         time = new ElapsedTime();
         lastTime = 0;
     }
@@ -28,15 +32,21 @@ public class PIDController {
         long currentTime = time.nanoseconds();
         double derivative;
         double dt = (currentTime - lastTime)*1e-9;
-        integral += error*dt;
+
         derivative = (error - lastError)/dt;
-        output = Kp*error + Ki*integral + Kd*derivative;
+        saturatedOutput = Kp*error + Ki*integral + Kd*derivative;
+        unsaturatedOutput = Math.max(-1, Math.min(saturatedOutput, 1));
+
+        double saturationError = saturatedOutput - unsaturatedOutput;
+
+        integral += (error * Ki + saturationError * Kw) * dt;
+
 
         lastError = error;
         lastTime = currentTime;
     }
     public double getOutput(){
-        return output;
+        return unsaturatedOutput;
     }
 
     public void reset(){
