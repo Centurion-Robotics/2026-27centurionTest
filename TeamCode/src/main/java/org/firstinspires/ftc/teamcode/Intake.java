@@ -4,8 +4,10 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 public class Intake {
     private DcMotorEx intake;
@@ -20,6 +22,17 @@ public class Intake {
     private STATES state;
     private Telemetry telemetry;
     //NOTE: the intake motor also drives the transfer
+    private double newFilter;
+    private int timer = 0;
+    private double oldFilter = 1;
+    private double raw;
+    private int ballCount = 0;
+    private ElapsedTime loopTimer = new ElapsedTime();
+    private ElapsedTime startTimer = new ElapsedTime();
+    private double ALPHA = 0.05;
+    private double STARTUP = 5;
+    private double SLOPETHRESHOLD = 4;
+    private double CURRENTTHRESHOLD = 3;
     public Intake(HardwareMap hardwareMap, Telemetry t) {
         telemetry = t;
         intake = hardwareMap.get(DcMotorEx.class, "intakeMotor");
@@ -31,6 +44,7 @@ public class Intake {
             case INTAKING_IN:
                 intake.setPower(1);
                 flowerServo.setPosition(0);
+                checkSpike();
                 break;
             case INTAKING_OUT:
                 intake.setPower(-1);
@@ -43,15 +57,48 @@ public class Intake {
             case FLOWER_INTAKING:
                 intake.setPower(1);
                 flowerServo.setPosition(1);
+                checkSpike();
         }
     }
+    public double filter(double alpha, double rawVal, double filtered){
+        return (alpha * rawVal) + (1 - alpha) * filtered;
+    }
+
+    public void checkSpike(){
+        double dt = loopTimer.seconds();
+        loopTimer.reset();
+
+        raw = intake.getCurrent(CurrentUnit.AMPS);
+        newFilter = filter(ALPHA, raw, oldFilter);
+        if(startTimer.seconds() <= STARTUP){
+            oldFilter = newFilter;
+            return;
+        }
+        double slope = (newFilter - oldFilter)/dt;
+        boolean isSpike = slope > SLOPETHRESHOLD || newFilter > CURRENTTHRESHOLD;
+        if(isSpike){
+            ballCount++;
+        }
+        oldFilter = newFilter;
+
+        telemetry.addData("Raw Current (A)", "%.2f", raw);
+        telemetry.addData("Ball Count", ballCount);
+    }
     public void pullIn(){
+        if (state != STATES.INTAKING_IN) {
+            startTimer.reset();
+            loopTimer.reset();
+        }
         state = STATES.INTAKING_IN;
     }
     public void pullOut(){
         state = STATES.INTAKING_OUT;
     }
     public void flowerIntake(){
+        if (state != STATES.INTAKING_IN) {
+            startTimer.reset();
+            loopTimer.reset();
+        }
         state = STATES.FLOWER_INTAKING;
     }
     public void stop(){
@@ -59,5 +106,12 @@ public class Intake {
     }
     public STATES getIntakeState(){
         return state;
+    }
+    public int getBallCount() {
+        return ballCount;
+    }
+
+    public void resetBallCount() {
+        ballCount = 0;
     }
 }
