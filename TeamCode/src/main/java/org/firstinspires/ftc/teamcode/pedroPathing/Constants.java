@@ -6,6 +6,7 @@ import com.pedropathing.ftc.FollowerBuilder;
 import com.pedropathing.ftc.drivetrains.MecanumConstants;
 import com.pedropathing.ftc.localization.constants.PinpointConstants;
 import com.pedropathing.paths.PathConstraints;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -18,7 +19,7 @@ public class Constants {
 
     static {
         // Follower Constants
-        followerConstants.mass = 12.5; // TODO: Weigh robot in kg
+        followerConstants.mass = 9.9; // TODO: Weigh robot in kg
 
         // Mecanum Drivetrain Constants
         mecanumConstants.leftFrontMotorName = "frontLeftMotor";
@@ -31,16 +32,17 @@ public class Constants {
         mecanumConstants.leftRearMotorDirection = DcMotorSimple.Direction.FORWARD;
         mecanumConstants.rightRearMotorDirection = DcMotorSimple.Direction.REVERSE;
 
-        mecanumConstants.yVelocity = 80.858483;
-        mecanumConstants.xVelocity = 48.534274;
+        mecanumConstants.yVelocity = 80.858483; //update
+        mecanumConstants.xVelocity = 48.534274; //update
         mecanumConstants.useVoltageCompensation(true);
 
 
 
         // Pinpoint Localizer Constants
         pinpointConstants.hardwareMapName = "pinpoint";
-        pinpointConstants.forwardPodY = 0; // TODO: Set your Pinpoint Y offset
-        pinpointConstants.strafePodX = 0; // TODO: Set your Pinpoint X offset
+        pinpointConstants.encoderResolution = GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD;
+        pinpointConstants.forwardPodY = -1.077848179; // TODO: Set your Pinpoint Y offset
+        pinpointConstants.strafePodX = 7.783009927103; // TODO: Set your Pinpoint X offset
     }
 
     public static Follower createFollower(HardwareMap hardwareMap) {

@@ -8,12 +8,13 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@TeleOp(name = "manmoButterChickenPartTwoTeleOp")
+@TeleOp(name = "testTeleop")
 public class testTeleOp extends OpMode {
     private MecanumDriveTrain driveTrain;
-    private DcMotor intake;
+    private DcMotorEx intake;
 
     private Servo launchServo;
 
@@ -23,10 +24,10 @@ public class testTeleOp extends OpMode {
     public void init(){
         follower = Constants.createFollower(hardwareMap);
         driveTrain = new MecanumDriveTrain(hardwareMap);
-        intake = hardwareMap.get(DcMotor.class, "intakeMotor");
+        intake = hardwareMap.get(DcMotorEx.class, "intakeMotor");
 //        intake.setDirection(DcMotorSimple.Direction.REVERSE);
-//        outtake = hardwareMap.get(DcMotorEx.class, "outtakeMotor");
-//        outtake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        outtake = hardwareMap.get(DcMotorEx.class, "outtakeMotor");
+        outtake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launchServo = hardwareMap.get(Servo.class, "launchServo");
         follower.startTeleOpDrive();
     }
@@ -34,6 +35,7 @@ public class testTeleOp extends OpMode {
     public void loop(){
         follower.update();
         driveTrain.updateRelative(gamepad1, follower);
+
         if (gamepad1.left_bumper){
             intake.setPower(1);
         }else{
@@ -44,11 +46,11 @@ public class testTeleOp extends OpMode {
         }else{
             intake.setPower(0);
         }
-//        if (gamepad1.right_trigger_pressed){
-//            outtake.setVelocity(4500);
-//        }else{
-//            outtake.setVelocity(0);
-//        }
+        if (gamepad1.right_trigger_pressed){
+            outtake.setVelocity(6000);
+        }else{
+            outtake.setVelocity(0);
+        }
         if (gamepad1.right_bumper) {
             launchServo.setPosition(1);
             intake.setPower(1);
@@ -58,6 +60,7 @@ public class testTeleOp extends OpMode {
         }
 
 
+        telemetry.addData("IntakeVoltage: ", intake.getCurrent(CurrentUnit.AMPS));
         telemetry.addData("X", follower.getPose().getX());
         telemetry.addData("Y", follower.getPose().getY());
 

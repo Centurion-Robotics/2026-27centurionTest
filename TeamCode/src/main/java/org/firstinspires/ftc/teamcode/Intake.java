@@ -30,7 +30,7 @@ public class Intake {
     private ElapsedTime loopTimer = new ElapsedTime();
     private ElapsedTime startTimer = new ElapsedTime();
     private double ALPHA = 0.05;
-    private double STARTUP = 5;
+    private double STARTUP = 0.3;
     private double SLOPETHRESHOLD = 4;
     private double CURRENTTHRESHOLD = 3;
     public Intake(HardwareMap hardwareMap, Telemetry t) {
@@ -66,6 +66,9 @@ public class Intake {
 
     public void checkSpike(){
         double dt = loopTimer.seconds();
+        if (dt <= 0){
+            return;
+        }
         loopTimer.reset();
 
         raw = intake.getCurrent(CurrentUnit.AMPS);
