@@ -56,9 +56,10 @@ public class PIDController {
         time.reset();
     }
 
-    public void setConstants(double Kp, double Ki, double Kd){
+    public void setConstants(double Kp, double Ki, double Kd, double Kw){
         this.Kp = Kp;
         this.Ki = Ki;
         this.Kd = Kd;
+        this.Kw = Kw;
     }
 }

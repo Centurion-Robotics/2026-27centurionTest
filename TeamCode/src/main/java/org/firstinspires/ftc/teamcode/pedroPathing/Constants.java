@@ -32,17 +32,27 @@ public class Constants {
         mecanumConstants.leftRearMotorDirection = DcMotorSimple.Direction.FORWARD;
         mecanumConstants.rightRearMotorDirection = DcMotorSimple.Direction.REVERSE;
 
+
         mecanumConstants.yVelocity = 80.858483; //update
         mecanumConstants.xVelocity = 48.534274; //update
         mecanumConstants.useVoltageCompensation(true);
 
+        //tune check list:
+        //Pod offsets (strafePodX & forwardPodY)
+        //weightz
+        //pinpoint encoder directions (forwardEncoderDirection & strafeEncoderDirection)
+        //drive train velocites
+        //if the default pids values end up being bad we need to tune the pids
+        //coefficientHeadingPIDF
+        //coefficientTranslationalPIDF
+        //coefficientDrivePIDF
 
 
         // Pinpoint Localizer Constants
         pinpointConstants.hardwareMapName = "pinpoint";
         pinpointConstants.encoderResolution = GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD;
-        pinpointConstants.forwardPodY = -1.077848179; // TODO: Set your Pinpoint Y offset
-        pinpointConstants.strafePodX = 7.783009927103; // TODO: Set your Pinpoint X offset
+        pinpointConstants.forwardPodY = -1.077848179;
+        pinpointConstants.strafePodX = 7.783009927103;
     }
 
     public static Follower createFollower(HardwareMap hardwareMap) {

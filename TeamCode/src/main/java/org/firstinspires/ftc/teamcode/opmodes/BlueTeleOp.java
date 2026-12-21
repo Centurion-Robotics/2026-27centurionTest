@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.opmodes;
 
 import android.util.Size;
 
@@ -8,17 +8,17 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveTrain;
+import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
-import java.util.List;
 
-
-@TeleOp(name = "Red TeleOp")
-public class RedTeleOp extends OpMode {
+@TeleOp(name = "Blue TeleOp")
+public class BlueTeleOp extends OpMode {
     private Follower follower;
 
     private MecanumDriveTrain driveTrain;
@@ -32,7 +32,6 @@ public class RedTeleOp extends OpMode {
     private VisionPortal portal;
 
 
-    private boolean isHiveFacingSouth;
 
 
     @Override
@@ -41,7 +40,6 @@ public class RedTeleOp extends OpMode {
         webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
         driveTrain = new MecanumDriveTrain(hardwareMap);
         intake = new Intake(hardwareMap, telemetry);
-        isHiveFacingSouth = true;
         follower.startTeleOpDrive(true);
         //follower.setStartingPose(rx, ry, heading);
 
@@ -70,27 +68,29 @@ public class RedTeleOp extends OpMode {
     @Override
     public void loop(){
         //april tag detection
-        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-        for (AprilTagDetection detection : currentDetections){
-            if (detection.ftcPose != null){
-                if (detection.id >= 30 && detection.id <= 33 && detection.ftcPose.pitch > 10){
-                    isHiveFacingSouth = false;
-                }
-                if (detection.id >= 34 && detection.id <= 37 && detection.ftcPose.pitch > 10){
-                    isHiveFacingSouth = true;
-                }
-                telemetry.addData("--- Tag ID", detection.id);
-                if (detection.metadata != null) {
-                    telemetry.addData("Name", detection.metadata.name);
-                }
-            }
+//        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+//        for (AprilTagDetection detection : currentDetections){
+//            if (detection.ftcPose != null){
+//                if (detection.id >= 42 && detection.id <= 45 && detection.ftcPose.pitch > 10){
+//                    isHiveFacingSouth = false;
+//                }
+//                if (detection.id >= 38 && detection.id <= 41 && detection.ftcPose.pitch > 10){
+//                    isHiveFacingSouth = true;
+//                }
+//                telemetry.addData("--- Tag ID", detection.id);
+//                if (detection.metadata != null) {
+//                    telemetry.addData("Name", detection.metadata.name);
+//                }
+//            }
+//        }
+
+
+        if (follower.getPose().getY() >= 70){
+            hivePose = new Pose(84, 84);
+        }else{
+            hivePose = new Pose(84, 58);
         }
 
-        if (isHiveFacingSouth){
-            hivePose = new Pose(58, 58);
-        }else{
-            hivePose = new Pose(58, 84);
-        }
         //controls
         if (gamepad1.right_bumper){
             intake.pullIn();
@@ -119,7 +119,7 @@ public class RedTeleOp extends OpMode {
         telemetry.addData("Heading", follower.getPose().getHeading());
         telemetry.addData("Camera FPS", String.format(java.util.Locale.US, "%.2f", portal.getFps()));
         telemetry.addData("Camera State", portal.getCameraState());
-        telemetry.addData("Is hive facing south", isHiveFacingSouth);
         telemetry.update();
     }
 }
+
